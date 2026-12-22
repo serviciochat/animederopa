@@ -50,18 +50,21 @@ export function createRobot(container, compact = false) {
   const cart=new THREE.Group();prop.add(cart);const basket=box(cart,pink,[0,.13,0],[.62,.27,.28]);const handle=box(cart,dark,[-.4,.28,0],[.13,.04,.04]);for(const x of [-.2,.2]){const w=new THREE.Mesh(new THREE.TorusGeometry(.075,.025,8,18),dark);w.position.set(x,-.08,.16);cart.add(w);}
   const shirt=new THREE.Group();prop.add(shirt);const shirtMesh=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.08),cyanMat);shirt.add(shirtMesh);
   const payment=new THREE.Group();prop.add(payment);const card=box(payment,cyanMat,[0,0,0],[.72,.46,.055]);box(payment,pink,[-.18,-.12,.04],[.2,.045,.025]);sphere(payment,new THREE.MeshStandardMaterial({color:0xf4d47c,metalness:.7,roughness:.2}),[.38,.28,.04],[.13,.13,.035]);
-  // Escena de pedido: una franela 3D y un carrito permanecen ocultos salvo al confirmar.
-  const orderShirt=new THREE.Group();scene.add(orderShirt);
-  const fabric=new THREE.MeshStandardMaterial({color:0xff6e9c,roughness:.72});
-  const shirtBody=new THREE.Mesh(new THREE.BoxGeometry(.42,.48,.09),fabric);orderShirt.add(shirtBody);
-  const sleeveL=new THREE.Mesh(new THREE.BoxGeometry(.19,.19,.09),fabric);sleeveL.position.set(-.27,.12,0);sleeveL.rotation.z=-.45;orderShirt.add(sleeveL);
-  const sleeveR=sleeveL.clone();sleeveR.position.x=.27;sleeveR.rotation.z=.45;orderShirt.add(sleeveR);
+  // Prenda 3D dinámica: se configura según el producto confirmado.
+  const orderProduct=new THREE.Group();scene.add(orderProduct);
+  const productMat=new THREE.MeshStandardMaterial({color:0xff6e9c,roughness:.72});
+  const productBody=new THREE.Mesh(new THREE.BoxGeometry(.42,.5,.09),productMat);orderProduct.add(productBody);
+  const productLegL=new THREE.Mesh(new THREE.BoxGeometry(.19,.55,.09),productMat);productLegL.position.set(-.12,-.45,0);orderProduct.add(productLegL);
+  const productLegR=productLegL.clone();productLegR.position.x=.12;orderProduct.add(productLegR);
+  const productShoe=new THREE.Mesh(new THREE.BoxGeometry(.55,.22,.22),productMat);productShoe.position.y=-.15;orderProduct.add(productShoe);
+  const productDress=new THREE.Mesh(new THREE.ConeGeometry(.38,.85,4),productMat);productDress.position.y=-.1;orderProduct.add(productDress);
+  orderProduct.visible=false;productLegL.visible=false;productLegR.visible=false;productShoe.visible=false;productDress.visible=false;
   const orderCart=new THREE.Group();scene.add(orderCart);
   const basketMat=new THREE.MeshStandardMaterial({color:0xff6e9c,metalness:.25,roughness:.45});
   const basketBody=new THREE.Mesh(new THREE.BoxGeometry(.85,.38,.48),basketMat);basketBody.position.y=-.02;orderCart.add(basketBody);
   const rimBar=new THREE.Mesh(new THREE.BoxGeometry(.96,.07,.56),dark);rimBar.position.y=.2;orderCart.add(rimBar);
   for(const wx of [-.29,.29]){const wheel=new THREE.Mesh(new THREE.TorusGeometry(.11,.035,10,20),dark);wheel.position.set(wx,-.29,.27);orderCart.add(wheel);}
-  orderShirt.visible=false;orderCart.visible=false;
+  orderCart.visible=false;
 
   robot.scale.setScalar(compact ? .82 : 1.05);
   robot.position.y=compact ? -.45 : -.65;
@@ -80,6 +83,8 @@ export function createRobot(container, compact = false) {
     else if(action==="delivery"){prop.position.set(0,-.2,.8);cart.position.x=-1.1+((d*1.5)%2.3);cart.rotation.y=-.1;if(d>3.4)setAction("idle");}
     else if(action==="sizes"){rightArm.rotation.z=-.8;prop.position.set(.98,.05,.5);shirt.rotation.y=Math.sin(t*3)*.2;if(d>3)setAction("idle");}
     else if(action==="payments"){leftArm.rotation.z=.8;rightArm.rotation.z=-.8;prop.position.set(0,-.05,.75);money.visible=false;cart.visible=false;shirt.visible=false;payment.visible=true;payment.position.set(0,-.05,.75);payment.rotation.y=Math.sin(t*3)*.18;if(d>3)setAction("idle");}
+    else if(action==="run"){leftLeg.rotation.x=Math.sin(d*17)*.85;rightLeg.rotation.x=-Math.sin(d*17)*.85;leftArm.rotation.z=-.65+Math.sin(d*17)*.18;rightArm.rotation.z=.65-Math.sin(d*17)*.18;robot.rotation.y=.12;}
+    else if(action==="carry"){leftLeg.rotation.x=0;rightLeg.rotation.x=0;leftArm.rotation.z=-.8;rightArm.rotation.z=.8;orderProduct.position.set(.58,-.05,.9);}
     else if(action==="celebrate"){leftArm.rotation.z=1.8+Math.sin(d*13)*.18;rightArm.rotation.z=-1.8-Math.sin(d*13)*.18;robot.position.y+=Math.abs(Math.sin(d*7))*.35;if(d>3.4)setAction("idle");}
     else if(action==="order"){
       orderShirt.visible=true;orderCart.visible=true;
@@ -96,5 +101,20 @@ export function createRobot(container, compact = false) {
     renderer.render(scene,camera);
   }
   setAction("hello");animate();
-  return { react:setAction, destroy(){alive=false;cancelAnimationFrame(raf);observer.disconnect();renderer.dispose();container.removeChild(renderer.domElement);} };
+  async function playOrder(productElement,cartElement,kind="shirt"){
+    if(!productElement||!cartElement||!alive)return;
+    const startRect=container.getBoundingClientRect(),overlay=document.createElement("div");
+    Object.assign(overlay.style,{position:"fixed",left:startRect.left+"px",top:startRect.top+"px",width:startRect.width+"px",height:startRect.height+"px",zIndex:"1000",pointerEvents:"none",transition:"left 900ms cubic-bezier(.2,.75,.25,1),top 900ms cubic-bezier(.2,.75,.25,1)"});
+    document.body.appendChild(overlay);const oldParent=renderer.domElement.parentElement,oldW=renderer.domElement.style.width,oldH=renderer.domElement.style.height;overlay.appendChild(renderer.domElement);renderer.domElement.style.width="100%";renderer.domElement.style.height="100%";
+    const moveTo=async(el)=>{const r=el.getBoundingClientRect();overlay.style.left=(r.left+r.width/2-startRect.width/2)+"px";overlay.style.top=(r.top+r.height/2-startRect.height/2)+"px";await new Promise(resolve=>setTimeout(resolve,940));};
+    try{
+      setAction("run");await moveTo(productElement);
+      orderProduct.visible=true;productLegL.visible=kind==="pants"||kind==="shorts";productLegR.visible=kind==="pants"||kind==="shorts";productShoe.visible=kind==="shoes";productDress.visible=kind==="dress";productBody.visible=kind==="shirt";
+      if(kind==="shorts"){productBody.visible=true;productBody.scale.set(1,.6,1);}else productBody.scale.set(1,1,1);
+      orderProduct.position.set(.58,-.05,.9);orderProduct.rotation.set(0,0,kind==="pants"?.12:0);
+      setAction("carry");await new Promise(resolve=>setTimeout(resolve,350));await moveTo(cartElement);
+      orderProduct.visible=false;setAction("celebrate");await new Promise(resolve=>setTimeout(resolve,850));
+    }finally{orderProduct.visible=false;oldParent.appendChild(renderer.domElement);renderer.domElement.style.width=oldW;renderer.domElement.style.height=oldH;renderer.setSize(Math.max(1,container.clientWidth),Math.max(1,container.clientHeight));overlay.remove();setAction("idle");}
+  }
+  return { react:setAction, playOrder, destroy(){alive=false;cancelAnimationFrame(raf);observer.disconnect();renderer.dispose();if(renderer.domElement.parentElement)renderer.domElement.parentElement.removeChild(renderer.domElement);} };
 }
