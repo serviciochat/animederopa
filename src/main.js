@@ -33,7 +33,7 @@ const answers={
 };
 const captions={hello:"¡Hola! 👋",cost:"Te cuento los precios 💵",delivery:"¡Tu envío va en camino! 🚚",sizes:"Busquemos tu talla 👕",payments:"Estas son las formas de pago 💳",buy:"¡Vamos de compras! 🛍️",confirm:"¡Pedido confirmado! 🎉",thanks:"¡Gracias a ti! 💗",thinking:"Estoy pensando... 🤔"};
 function respond(text){const intent=classify(text);react(intent,captions[intent]);let answer=answers[intent];if((intent==="buy"||intent==="confirm")&&bag.length)answer+="\n\nResumen: "+bag.map(p=>p.name+" ($"+p.price+")").join(", ")+".\nSubtotal: $"+bag.reduce((n,p)=>n+p.price,0)+".\nDelivery: $5.\nTotal: $"+(bag.reduce((n,p)=>n+p.price,0)+5)+".";if(intent==="confirm"&&!bag.length)answer+="\n\nTodavía no has agregado productos al carrito.";addMessage(answer);return intent;}
-function send(text){const value=(text??input.value).trim();if(!value)return;addMessage(value,"user");input.value="";respond(value);}
+function send(text){const value=(text??input.value).trim();if(!value)return;addMessage(value,"user");input.value="";respond(value);input.blur();}
 $("chatForm").addEventListener("submit",e=>{e.preventDefault();send();});
 document.querySelectorAll(".quick-replies button").forEach(b=>b.addEventListener("click",()=>send(b.dataset.message)));
 document.querySelectorAll(".add-button").forEach(b=>b.addEventListener("click",()=>{bag.push({name:b.dataset.product,price:Number(b.dataset.price)});$("bagCount").textContent=bag.length;toast(b.dataset.product+" agregado al carrito");react("celebrate","¡Buena elección! 🎉");}));
