@@ -93,30 +93,11 @@ export function createRobot(container, compact = false) {
   }
   setAction("hello");animate();
   async function playOrder(productElement,cartElement,kind="shirt"){
-    if(!productElement||!cartElement||!alive)return;
-    const startRect=container.getBoundingClientRect(),overlay=document.createElement("div");
-    Object.assign(overlay.style,{position:"fixed",left:startRect.left+"px",top:startRect.top+"px",width:startRect.width+"px",height:startRect.height+"px",zIndex:"1000",pointerEvents:"none",transition:"left 900ms cubic-bezier(.2,.75,.25,1),top 900ms cubic-bezier(.2,.75,.25,1)"});
-    document.body.appendChild(overlay);const oldParent=renderer.domElement.parentElement,oldW=renderer.domElement.style.width,oldH=renderer.domElement.style.height;overlay.appendChild(renderer.domElement);renderer.domElement.style.width="100%";renderer.domElement.style.height="100%";
-    const moveTo=async(el)=>{const r=el.getBoundingClientRect();overlay.style.left=(r.left+r.width/2-startRect.width/2)+"px";overlay.style.top=(r.top+r.height/2-startRect.height/2)+"px";await new Promise(resolve=>setTimeout(resolve,940));};
-    try{
-      // Primero celebra/baila en su sitio; después sale a recoger la prenda.
-      setAction("celebrate");
-      await new Promise(resolve=>setTimeout(resolve,3500));
-      setAction("run");
-      await moveTo(productElement);
-      // Ocultar primero todas las piezas para evitar que un producto herede la forma de otro.
-      orderProduct.visible=true;
-      productBody.visible=false;productLegL.visible=false;productLegR.visible=false;productShoe.visible=false;productDress.visible=false;
-      productBody.scale.set(1,1,1);
-      if(kind==="pants"){productLegL.visible=true;productLegR.visible=true;}
-      else if(kind==="shorts"){productBody.visible=true;productBody.scale.set(1,.6,1);}
-      else if(kind==="shoes"){productShoe.visible=true;}
-      else if(kind==="dress"){productDress.visible=true;}
-      else {productBody.visible=true;}
-      orderProduct.position.set(.58,-.05,.9);orderProduct.rotation.set(0,0,kind==="pants"?.12:0);
-      setAction("carry");await new Promise(resolve=>setTimeout(resolve,350));await moveTo(cartElement);
-      orderProduct.visible=false;setAction("celebrate");await new Promise(resolve=>setTimeout(resolve,850));
-    }finally{orderProduct.visible=false;oldParent.appendChild(renderer.domElement);renderer.domElement.style.width=oldW;renderer.domElement.style.height=oldH;renderer.setSize(Math.max(1,container.clientWidth),Math.max(1,container.clientHeight));overlay.remove();setAction("idle");}
+    if(!alive)return;
+    // Por ahora Ani solo baila al confirmar; no se desplaza ni recoge prendas.
+    setAction("celebrate");
+    await new Promise(resolve=>setTimeout(resolve,3500));
+    setAction("idle");
   }
   return { react:setAction, playOrder, destroy(){alive=false;cancelAnimationFrame(raf);observer.disconnect();renderer.dispose();if(renderer.domElement.parentElement)renderer.domElement.parentElement.removeChild(renderer.domElement);} };
 }
