@@ -9,6 +9,15 @@ function closeChat(){panel.classList.remove("open");panel.setAttribute("aria-hid
 $("chatLauncher").addEventListener("click",openChat);$("closeChat").addEventListener("click",closeChat);
 function addMessage(text,who="bot"){const el=document.createElement("div");el.className="message "+(who==="user"?"user-message":"bot-message");el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
 function react(name,line){if(name!=="confirm"&&robot)robot.react(name);caption.textContent=line;}
+function detectProduct(raw){
+ const s=raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ if(/\b(pantalon|pantalones)\b/.test(s))return products.find(p=>p.name==="Pantalón");
+ if(/\b(zapato|zapatos)\b/.test(s))return products.find(p=>p.name==="Zapatos");
+ if(/\b(vestido|vestidos)\b/.test(s))return products.find(p=>p.name==="Vestido");
+ if(/\b(short|shorts)\b/.test(s))return products.find(p=>p.name==="Short");
+ if(/\b(franela|franelas|camiseta|camisetas)\b/.test(s))return products.find(p=>p.name==="Franela básica");
+ return null;
+}
 function classify(raw){const s=raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  if(/\b(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|saludos)\b/.test(s))return"hello";
  if(/precio|precios|costo|cuanto|vale|valor|cuestan|cuesta/.test(s))return"cost";
@@ -16,7 +25,7 @@ function classify(raw){const s=raw.toLowerCase().normalize("NFD").replace(/[\u03
  if(/talla|tallas|xl|\b(s|m|l)\b/.test(s))return"sizes";
  if(/pago|paypal|binance|pago movil|transferencia|efectivo/.test(s))return"payments";
  if(/confirmo pedido|confirmar pedido|confirmar compra|finalizar pedido|hacer pedido/.test(s))return"confirm";
- if(/compr|pedido|quiero|agregar|carrito/.test(s))return"buy";
+ if(detectProduct(raw)||/compr|pedido|quiero|agregar|carrito/.test(s))return"buy";
  if(/gracias|listo|perfecto/.test(s))return"thanks";
  return"thinking";
 }
@@ -32,7 +41,20 @@ const answers={
  thinking:"¡Te escucho! 😊 Puedo ayudarte con precios, productos, tallas, métodos de pago y delivery en Caracas."
 };
 const captions={hello:"¡Hola! 👋",cost:"Te cuento los precios 💵",delivery:"¡Tu envío va en camino! 🚚",sizes:"Busquemos tu talla 👕",payments:"Estas son las formas de pago 💳",buy:"¡Vamos de compras! 🛍️",confirm:"¡Pedido confirmado! 🎉",thanks:"¡Gracias a ti! 💗",thinking:"Estoy pensando... 🤔"};
-function respond(text){const intent=classify(text);react(intent,captions[intent]);let answer=answers[intent];if((intent==="buy"||intent==="confirm")&&bag.length)answer+="\n\nResumen: "+bag.map(p=>p.name+" ($"+p.price+")").join(", ")+".\nSubtotal: $"+bag.reduce((n,p)=>n+p.price,0)+".\nDelivery: $5.\nTotal: $"+(bag.reduce((n,p)=>n+p.price,0)+5)+".";if(intent==="confirm"&&!bag.length)answer+="\n\nTodavía no has agregado productos al carrito.";addMessage(answer);if(intent==="confirm"&&bag.length)runOrderSequence();return intent;}
+function respond(text){
+ const intent=classify(text),matched=detectProduct(text);
+ if(matched){
+   const exists=bag.some(p=>p.name===matched.name);
+   if(!exists){bag.push({...matched});$("bagCount").textContent=bag.length;}
+   react("buy","¡Encontré "+matched.name+"! 🛍️");
+   addMessage("¡Perfecto! Buscas "+matched.name+". "+(exists?"Ya está en tu carrito.":"Lo agregué a tu carrito.")+"\nPrecio: $"+matched.price+".\nCuando quieras, escribe “confirmo pedido”.");
+   return "buy";
+ }
+ react(intent,captions[intent]);let answer=answers[intent];
+ if((intent==="buy"||intent==="confirm")&&bag.length)answer+="\n\nResumen: "+bag.map(p=>p.name+" ($"+p.price+")").join(", ")+".\nSubtotal: $"+bag.reduce((n,p)=>n+p.price,0)+".\nDelivery: $5.\nTotal: $"+(bag.reduce((n,p)=>n+p.price,0)+5)+".";
+ if(intent==="confirm"&&!bag.length)answer+="\n\nTodavía no has agregado productos al carrito.";
+ addMessage(answer);if(intent==="confirm"&&bag.length)runOrderSequence();return intent;
+}
 function productKind(name){const s=name.toLowerCase();if(s.includes("pantal"))return"pants";if(s.includes("zapato"))return"shoes";if(s.includes("vestido"))return"dress";if(s.includes("short"))return"shorts";return"shirt";}
 async function runOrderSequence(){if(orderRunning||!robot?.playOrder)return;orderRunning=true;try{for(const item of bag){const button=[...document.querySelectorAll(".add-button")].find(b=>b.dataset.product===item.name);const card=button?.closest(".product-card");if(card)await robot.playOrder(card,$("bagButton"),productKind(item.name));}}catch(e){console.warn("Animación de entrega:",e);}finally{orderRunning=false;}}
 function send(text){const value=(text??input.value).trim();if(!value)return;addMessage(value,"user");input.value="";respond(value);input.blur();}
