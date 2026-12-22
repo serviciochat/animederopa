@@ -58,7 +58,7 @@ function respond(text){
  react(intent,captions[intent]);let answer=answers[intent];
  if((intent==="buy"||intent==="confirm")&&bag.length)answer+="\\n\\nProducto del pedido: "+bag.map(p=>p.name).join(", ")+".\\nSubtotal: $"+bag.reduce((n,p)=>n+p.price,0)+".\\nDelivery: $5.\\nTotal: $"+(bag.reduce((n,p)=>n+p.price,0)+5)+".";
  if(intent==="confirm"&&!bag.length)answer+="\\n\\nTodavía no has agregado productos al carrito.";
- addMessage(answer);if(intent==="confirm"&&bag.length)runOrderSequence();return intent;
+ addMessage(answer);if(intent==="confirm"&&bag.length&&robot)robot.react("celebrate");return intent;
 }
 function productKind(name){const s=name.toLowerCase();if(s.includes("pantal"))return"pants";if(s.includes("zapato"))return"shoes";if(s.includes("vestido"))return"dress";if(s.includes("short"))return"shorts";return"shirt";}
 async function runOrderSequence(){
