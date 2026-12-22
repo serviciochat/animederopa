@@ -100,8 +100,15 @@ export function createRobot(container, compact = false) {
     const moveTo=async(el)=>{const r=el.getBoundingClientRect();overlay.style.left=(r.left+r.width/2-startRect.width/2)+"px";overlay.style.top=(r.top+r.height/2-startRect.height/2)+"px";await new Promise(resolve=>setTimeout(resolve,940));};
     try{
       setAction("run");await moveTo(productElement);
-      orderProduct.visible=true;productLegL.visible=kind==="pants"||kind==="shorts";productLegR.visible=kind==="pants"||kind==="shorts";productShoe.visible=kind==="shoes";productDress.visible=kind==="dress";productBody.visible=kind==="shirt";
-      if(kind==="shorts"){productBody.visible=true;productBody.scale.set(1,.6,1);}else productBody.scale.set(1,1,1);
+      // Ocultar primero todas las piezas para evitar que un producto herede la forma de otro.
+      orderProduct.visible=true;
+      productBody.visible=false;productLegL.visible=false;productLegR.visible=false;productShoe.visible=false;productDress.visible=false;
+      productBody.scale.set(1,1,1);
+      if(kind==="pants"){productLegL.visible=true;productLegR.visible=true;}
+      else if(kind==="shorts"){productBody.visible=true;productBody.scale.set(1,.6,1);}
+      else if(kind==="shoes"){productShoe.visible=true;}
+      else if(kind==="dress"){productDress.visible=true;}
+      else {productBody.visible=true;}
       orderProduct.position.set(.58,-.05,.9);orderProduct.rotation.set(0,0,kind==="pants"?.12:0);
       setAction("carry");await new Promise(resolve=>setTimeout(resolve,350));await moveTo(cartElement);
       orderProduct.visible=false;setAction("celebrate");await new Promise(resolve=>setTimeout(resolve,850));
