@@ -8,7 +8,7 @@ function openChat(){panel.classList.add("open");panel.setAttribute("aria-hidden"
 function closeChat(){panel.classList.remove("open");panel.setAttribute("aria-hidden","true");}
 $("chatLauncher").addEventListener("click",openChat);$("closeChat").addEventListener("click",closeChat);
 function addMessage(text,who="bot"){const el=document.createElement("div");el.className="message "+(who==="user"?"user-message":"bot-message");el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
-function react(name,line){if(robot)robot.react(name==="confirm"?"celebrate":name);caption.textContent=line;}
+function react(name,line){if(robot)robot.react(name==="confirm"?"order":name);caption.textContent=line;}
 function classify(raw){const s=raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  if(/\b(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|saludos)\b/.test(s))return"hello";
  if(/precio|precios|costo|cuanto|vale|valor|cuestan|cuesta/.test(s))return"cost";
