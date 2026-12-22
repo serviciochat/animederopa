@@ -2,7 +2,7 @@ import { createRobot } from "./robot3d.js";
 
 const $ = (id) => document.getElementById(id);
 const panel=$("chatPanel"),messages=$("chatMessages"),input=$("chatInput"),caption=$("robotCaption");
-let robot=null,heroRobot=null,bag=[],orderRunning=false;
+let robot=null,heroRobot=null,bag=[],orderRunning=false,selectedProduct=null;
 const products=[{name:"Franela básica",price:5},{name:"Franela premium",price:10},{name:"Pantalón",price:10},{name:"Zapatos",price:10},{name:"Vestido",price:15},{name:"Short",price:5}];
 function openChat(){panel.classList.add("open");panel.setAttribute("aria-hidden","false");if(!robot)robot=createRobot($("robotCanvas"),true);setTimeout(()=>input.focus(),180);}
 function closeChat(){panel.classList.remove("open");panel.setAttribute("aria-hidden","true");}
@@ -44,18 +44,37 @@ const captions={hello:"¡Hola! 👋",cost:"Te cuento los precios 💵",delivery:
 function respond(text){
  const intent=classify(text),matched=detectProduct(text);
  if(matched){
-   bag.splice(0,bag.length,{...matched});$("bagCount").textContent=bag.length;
+   selectedProduct={...matched};
+   bag.splice(0,bag.length,{...selectedProduct});
+   $("bagCount").textContent=bag.length;
    react("buy","¡Encontré "+matched.name+"! 🛍️");
-   addMessage("¡Perfecto! Buscas "+matched.name+". "+"Lo dejé como único producto del carrito."+"\nPrecio: $"+matched.price+".\nCuando quieras, escribe “confirmo pedido”.");
+   addMessage("¡Perfecto! Has elegido "+matched.name+". Lo agregué como único producto del carrito.\\nPrecio: $"+matched.price+".\\nCuando quieras, escribe “confirmo pedido”.");
    return "buy";
  }
+ if(intent==="confirm"&&selectedProduct){
+   bag.splice(0,bag.length,{...selectedProduct});
+   $("bagCount").textContent=bag.length;
+ }
  react(intent,captions[intent]);let answer=answers[intent];
- if((intent==="buy"||intent==="confirm")&&bag.length)answer+="\n\nResumen: "+bag.map(p=>p.name+" ($"+p.price+")").join(", ")+".\nSubtotal: $"+bag.reduce((n,p)=>n+p.price,0)+".\nDelivery: $5.\nTotal: $"+(bag.reduce((n,p)=>n+p.price,0)+5)+".";
- if(intent==="confirm"&&!bag.length)answer+="\n\nTodavía no has agregado productos al carrito.";
+ if((intent==="buy"||intent==="confirm")&&bag.length)answer+="\\n\\nProducto del pedido: "+bag.map(p=>p.name).join(", ")+".\\nSubtotal: $"+bag.reduce((n,p)=>n+p.price,0)+".\\nDelivery: $5.\\nTotal: $"+(bag.reduce((n,p)=>n+p.price,0)+5)+".";
+ if(intent==="confirm"&&!bag.length)answer+="\\n\\nTodavía no has agregado productos al carrito.";
  addMessage(answer);if(intent==="confirm"&&bag.length)runOrderSequence();return intent;
 }
 function productKind(name){const s=name.toLowerCase();if(s.includes("pantal"))return"pants";if(s.includes("zapato"))return"shoes";if(s.includes("vestido"))return"dress";if(s.includes("short"))return"shorts";return"shirt";}
-async function runOrderSequence(){if(orderRunning||!robot?.playOrder)return;orderRunning=true;try{for(const item of bag){const button=[...document.querySelectorAll(".add-button")].find(b=>b.dataset.product===item.name);const card=button?.closest(".product-card");if(card)await robot.playOrder(card,$("bagButton"),productKind(item.name));}}catch(e){console.warn("Animación de entrega:",e);}finally{orderRunning=false;}}
+async function runOrderSequence(){
+ if(orderRunning||!robot?.playOrder)return;
+ orderRunning=true;
+ try{
+   const confirmed=selectedProduct?[{...selectedProduct}]:bag.map(p=>({...p}));
+   for(const item of confirmed){
+     const button=[...document.querySelectorAll(".add-button")].find(b=>b.dataset.product===item.name);
+     if(!button){addMessage("No encontré "+item.name+" en el catálogo; no voy a recoger otra prenda.");continue;}
+     const card=button.closest(".product-card");
+     if(card)await robot.playOrder(card,$("bagButton"),productKind(item.name));
+   }
+ }catch(e){console.warn("Animación de entrega:",e);}
+ finally{orderRunning=false;}
+}
 function send(text){const value=(text??input.value).trim();if(!value)return;addMessage(value,"user");input.value="";respond(value);input.blur();}
 $("chatForm").addEventListener("submit",e=>{e.preventDefault();send();});
 document.querySelectorAll(".quick-replies button").forEach(b=>b.addEventListener("click",()=>send(b.dataset.message)));
