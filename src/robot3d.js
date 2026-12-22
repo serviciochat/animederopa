@@ -99,7 +99,11 @@ export function createRobot(container, compact = false) {
     document.body.appendChild(overlay);const oldParent=renderer.domElement.parentElement,oldW=renderer.domElement.style.width,oldH=renderer.domElement.style.height;overlay.appendChild(renderer.domElement);renderer.domElement.style.width="100%";renderer.domElement.style.height="100%";
     const moveTo=async(el)=>{const r=el.getBoundingClientRect();overlay.style.left=(r.left+r.width/2-startRect.width/2)+"px";overlay.style.top=(r.top+r.height/2-startRect.height/2)+"px";await new Promise(resolve=>setTimeout(resolve,940));};
     try{
-      setAction("run");await moveTo(productElement);
+      // Primero celebra/baila en su sitio; después sale a recoger la prenda.
+      setAction("celebrate");
+      await new Promise(resolve=>setTimeout(resolve,3500));
+      setAction("run");
+      await moveTo(productElement);
       // Ocultar primero todas las piezas para evitar que un producto herede la forma de otro.
       orderProduct.visible=true;
       productBody.visible=false;productLegL.visible=false;productLegR.visible=false;productShoe.visible=false;productDress.visible=false;
