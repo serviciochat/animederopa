@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101426">
+  <meta name="description" content="ANIMEDEROPA — demo de tienda con asistente virtual 3D animado.">
+  <title>ANIMEDEROPA | Asistente 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="ANIMEDEROPA inicio"><span class="brand-mark">A</span><span>ANIME<span class="brand-accent">DEROPA</span></span></a>
+    <div class="top-note"><span class="live-dot"></span> ASISTENTE VIRTUAL EN LÍNEA</div>
+    <button class="bag-button" id="bagButton" aria-label="Ver carrito">Bolsa <span id="bagCount">0</span></button>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">MODA PARA TODOS LOS DÍAS</span>
+        <h1>Tu estilo.<br><span>Tu momento.</span></h1>
+        <p>Explora prendas, encuentra tu talla y pregunta lo que quieras. Nuestro asistente está listo para ayudarte.</p>
+        <div class="hero-pills"><span>Envíos en Caracas</span><span>Desde $5</span><span>Tallas S–XL</span></div>
+      </div>
+      <div class="hero-art"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-glow"></div><div id="heroRobot" class="hero-robot"></div><div class="hero-tag">¡Hola! Soy Ani 👋</div></div>
+    </section>
+
+    <section class="catalog-section">
+      <div class="section-heading"><div><span class="eyebrow">DESCUBRE LA COLECCIÓN</span><h2>Un look para ti</h2></div><span class="muted">Precios de $5 a $20</span></div>
+      <div class="product-grid" id="productGrid">
+        <article class="product-card"><div class="product-visual visual-shirt"><span>PRENDA</span><div class="shirt-shape"></div></div><div class="product-info"><div><h3>Franelas</h3><p>Suaves y cómodas · S, M, L, XL</p></div><strong>Desde $5</strong></div><button class="add-button" data-product="Franela básica" data-price="5">Agregar al carrito</button></article>
+        <article class="product-card"><div class="product-visual visual-shoes"><span>CALZADO</span><div class="shoe-shape">👟</div></div><div class="product-info"><div><h3>Zapatos</h3><p>Estilo para cada paso</p></div><strong>Desde $10</strong></div><button class="add-button" data-product="Zapatos" data-price="10">Agregar al carrito</button></article>
+        <article class="product-card"><div class="product-visual visual-dress"><span>VESTIDOS</span><div class="dress-shape"></div></div><div class="product-info"><div><h3>Vestidos</h3><p>Diseños para cualquier ocasión</p></div><strong>Desde $15</strong></div><button class="add-button" data-product="Vestido" data-price="15">Agregar al carrito</button></article>
+        <article class="product-card"><div class="product-visual visual-shorts"><span>CASUAL</span><div class="shorts-shape"></div></div><div class="product-info"><div><h3>Shorts</h3><p>Frescura y comodidad</p></div><strong>Desde $5</strong></div><button class="add-button" data-product="Short" data-price="5">Agregar al carrito</button></article>
+      </div>
+    </section>
+
+    <section class="info-strip"><div><span class="info-icon">🚚</span><div><strong>Delivery en Caracas</strong><small>Tarifa fija de $5</small></div></div><div><span class="info-icon">💳</span><div><strong>Pagos flexibles</strong><small>PayPal · Binance · Pago Móvil · Efectivo · Transferencia</small></div></div><div><span class="info-icon">📏</span><div><strong>Encuentra tu talla</strong><small>S · M · L · XL</small></div></div></section>
+  </main>
+
+  <button class="chat-launcher" id="chatLauncher"><span class="launcher-pulse"></span><span class="launcher-robot">🤖</span><span>Habla con Ani</span></button>
+  <aside class="chat-panel" id="chatPanel" aria-label="Chat con Ani" aria-hidden="true">
+    <div class="chat-header"><div class="chat-avatar">A<span></span></div><div class="chat-title"><strong>Ani</strong><small><i></i> Asistente virtual</small></div><button id="closeChat" class="close-chat" aria-label="Cerrar chat">×</button></div>
+    <div class="robot-stage" id="robotStage"><div class="stage-glow"></div><div id="robotCanvas" class="robot-canvas"></div><div class="robot-caption" id="robotCaption">¡Hola! Soy Ani 👋</div></div>
+    <div class="chat-messages" id="chatMessages"><div class="message bot-message">¡Hola! 👋 Bienvenido a ANIMEDEROPA. ¿En qué te podemos ayudar?</div></div>
+    <div class="quick-replies"><button data-message="¿Cuánto cuesta?">Precios</button><button data-message="¿Tienen delivery?">Delivery</button><button data-message="¿Qué tallas tienen?">Tallas</button></div>
+    <form class="chat-form" id="chatForm"><input id="chatInput" type="text" placeholder="Escribe tu mensaje..." autocomplete="off" aria-label="Escribe tu mensaje"><button type="submit" aria-label="Enviar mensaje">➤</button></form>
+    <div class="chat-footnote">Ani puede ayudarte con productos, tallas, pagos y envíos.</div>
+  </aside>
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
