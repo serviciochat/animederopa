@@ -44,10 +44,9 @@ const captions={hello:"¡Hola! 👋",cost:"Te cuento los precios 💵",delivery:
 function respond(text){
  const intent=classify(text),matched=detectProduct(text);
  if(matched){
-   const exists=bag.some(p=>p.name===matched.name);
-   if(!exists){bag.push({...matched});$("bagCount").textContent=bag.length;}
+   bag.splice(0,bag.length,{...matched});$("bagCount").textContent=bag.length;
    react("buy","¡Encontré "+matched.name+"! 🛍️");
-   addMessage("¡Perfecto! Buscas "+matched.name+". "+(exists?"Ya está en tu carrito.":"Lo agregué a tu carrito.")+"\nPrecio: $"+matched.price+".\nCuando quieras, escribe “confirmo pedido”.");
+   addMessage("¡Perfecto! Buscas "+matched.name+". "+"Lo dejé como único producto del carrito."+"\nPrecio: $"+matched.price+".\nCuando quieras, escribe “confirmo pedido”.");
    return "buy";
  }
  react(intent,captions[intent]);let answer=answers[intent];
