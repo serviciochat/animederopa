@@ -15,6 +15,7 @@ function classify(raw){const s=raw.toLowerCase().normalize("NFD").replace(/[\u03
  if(/delivery|envio|entrega|domicilio|caracas/.test(s))return"delivery";
  if(/talla|tallas|xl|\b(s|m|l)\b/.test(s))return"sizes";
  if(/pago|paypal|binance|pago movil|transferencia|efectivo/.test(s))return"payments";
+ if(/confirmo pedido|confirmar pedido|confirmar compra|finalizar pedido|hacer pedido/.test(s))return"confirm";
  if(/compr|pedido|quiero|agregar|carrito/.test(s))return"buy";
  if(/gracias|listo|perfecto/.test(s))return"thanks";
  return"thinking";
@@ -25,12 +26,13 @@ const answers={
  delivery:"¡Sí! 🚚 Hacemos delivery en todo Caracas por una tarifa fija de $5.",
  sizes:"Tenemos tallas S, M, L y XL. Si me dices qué prenda buscas, te ayudo a escoger.",
  payments:"Puedes pagar mediante PayPal, Binance, Pago Móvil, efectivo o transferencia.",
- buy:"¡Qué emoción! 🛍️ Puedes agregar productos al carrito desde el catálogo. Para completar el pedido, revisamos productos, talla y entrega.",
+ buy:"¡Qué emoción! 🛍️ Puedes agregar productos al carrito desde el catálogo. Cuando estés listo, escribe “confirmo pedido” y prepararemos el resumen.",
+ confirm:"¡Pedido preparado! 🎉 Tu pedido de demostración está listo. En esta versión de prueba todavía falta configurar el número de WhatsApp de ANIMEDEROPA para enviarlo a la tienda.",
  thanks:"¡Con muchísimo gusto! 💗 Aquí estoy para ayudarte cuando quieras.",
  thinking:"¡Te escucho! 😊 Puedo ayudarte con precios, productos, tallas, métodos de pago y delivery en Caracas."
 };
-const captions={hello:"¡Hola! 👋",cost:"Te cuento los precios 💵",delivery:"¡Tu envío va en camino! 🚚",sizes:"Busquemos tu talla 👕",payments:"Estas son las formas de pago 💳",buy:"¡Vamos de compras! 🛍️",thanks:"¡Gracias a ti! 💗",thinking:"Estoy pensando... 🤔"};
-function respond(text){const intent=classify(text);react(intent,captions[intent]);let answer=answers[intent];if(intent==="buy"&&bag.length)answer+="\n\nTu carrito tiene "+bag.length+" producto(s). Subtotal: $"+bag.reduce((n,p)=>n+p.price,0)+". Delivery: $5.";addMessage(answer);return intent;}
+const captions={hello:"¡Hola! 👋",cost:"Te cuento los precios 💵",delivery:"¡Tu envío va en camino! 🚚",sizes:"Busquemos tu talla 👕",payments:"Estas son las formas de pago 💳",buy:"¡Vamos de compras! 🛍️",confirm:"¡Pedido confirmado! 🎉",thanks:"¡Gracias a ti! 💗",thinking:"Estoy pensando... 🤔"};
+function respond(text){const intent=classify(text);react(intent,captions[intent]);let answer=answers[intent];if((intent==="buy"||intent==="confirm")&&bag.length)answer+="\n\nResumen: "+bag.map(p=>p.name+" ($"+p.price+")").join(", ")+".\nSubtotal: $"+bag.reduce((n,p)=>n+p.price,0)+".\nDelivery: $5.\nTotal: $"+(bag.reduce((n,p)=>n+p.price,0)+5)+".";if(intent==="confirm"&&!bag.length)answer+="\n\nTodavía no has agregado productos al carrito.";addMessage(answer);return intent;}
 function send(text){const value=(text??input.value).trim();if(!value)return;addMessage(value,"user");input.value="";respond(value);}
 $("chatForm").addEventListener("submit",e=>{e.preventDefault();send();});
 document.querySelectorAll(".quick-replies button").forEach(b=>b.addEventListener("click",()=>send(b.dataset.message)));
