@@ -72,7 +72,7 @@ export function createRobot(container, compact = false) {
   const clock=new THREE.Clock();
   const resize=()=>{const w=Math.max(1,container.clientWidth),h=Math.max(1,container.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};
   const observer=new ResizeObserver(resize);observer.observe(container);
-  function setAction(name){action=name;actionStart=clock.elapsedTime;prop.visible=["cost","delivery","sizes","payments"].includes(name);money.visible=name==="cost";cart.visible=name==="delivery";shirt.visible=name==="sizes";payment.visible=name==="payments";orderShirt.visible=name==="order";orderCart.visible=name==="order";if(name==="order"){robot.position.x=0;orderShirt.position.set(-1.75,-.55,.55);orderCart.position.set(2.05,-1.02,.15);orderShirt.rotation.set(0,0,-.12);}}
+  function setAction(name){action=name;actionStart=clock.elapsedTime;prop.visible=["cost","delivery","sizes","payments"].includes(name);money.visible=name==="cost";cart.visible=name==="delivery";shirt.visible=name==="sizes";payment.visible=name==="payments";orderCart.visible=false;if(name==="idle")orderProduct.visible=false;}
   function animate(){if(!alive)return;raf=requestAnimationFrame(animate);const t=clock.getElapsedTime(),d=t-actionStart;
     robot.position.y=(compact?-.45:-.65)+Math.sin(t*2.1)*.045;robot.rotation.y=Math.sin(t*.65)*.12;
     head.rotation.y=Math.sin(t*1.1)*.09;head.rotation.z=Math.sin(t*.8)*.025;
@@ -86,15 +86,6 @@ export function createRobot(container, compact = false) {
     else if(action==="run"){leftLeg.rotation.x=Math.sin(d*17)*.85;rightLeg.rotation.x=-Math.sin(d*17)*.85;leftArm.rotation.z=-.65+Math.sin(d*17)*.18;rightArm.rotation.z=.65-Math.sin(d*17)*.18;robot.rotation.y=.12;}
     else if(action==="carry"){leftLeg.rotation.x=0;rightLeg.rotation.x=0;leftArm.rotation.z=-.8;rightArm.rotation.z=.8;orderProduct.position.set(.58,-.05,.9);}
     else if(action==="celebrate"){leftArm.rotation.z=1.8+Math.sin(d*13)*.18;rightArm.rotation.z=-1.8-Math.sin(d*13)*.18;robot.position.y+=Math.abs(Math.sin(d*7))*.35;if(d>3.4)setAction("idle");}
-    else if(action==="order"){
-      orderShirt.visible=true;orderCart.visible=true;
-      if(d<1.35){leftArm.rotation.z=1.8+Math.sin(d*15)*.2;rightArm.rotation.z=-1.8-Math.sin(d*15)*.2;robot.position.y+=(Math.abs(Math.sin(d*8))*.28);}
-      else if(d<2.45){const p=(d-1.35)/1.1;robot.position.x=-1.65*p;robot.rotation.y=-.22;leftLeg.rotation.x=Math.sin(d*18)*.75;rightLeg.rotation.x=-Math.sin(d*18)*.75;leftArm.rotation.z=-.35;rightArm.rotation.z=-.55;}
-      else if(d<2.9){robot.position.x=-1.65;robot.rotation.y=0;leftArm.rotation.z=-1.15;rightArm.rotation.z=-1.05;orderShirt.position.set(-1.05,-.55,.85);orderShirt.rotation.z=-.12+(d-2.45)*.25;}
-      else if(d<4.25){const p=(d-2.9)/1.35;robot.position.x=-1.65+3.35*p;robot.rotation.y=.18;leftLeg.rotation.x=Math.sin(d*18)*.75;rightLeg.rotation.x=-Math.sin(d*18)*.75;leftArm.rotation.z=-.95;rightArm.rotation.z=-.9;orderShirt.position.set(robot.position.x+.52,-.05,.85);orderShirt.rotation.z=Math.sin(d*12)*.08;}
-      else if(d<4.65){robot.position.x=1.7;robot.rotation.y=0;leftArm.rotation.z=.2;rightArm.rotation.z=.2;orderShirt.position.set(2.05,-.48,.45);orderShirt.rotation.z=0;}
-      else {robot.position.x=1.7;leftArm.rotation.z=1.8+Math.sin(d*14)*.2;rightArm.rotation.z=-1.8-Math.sin(d*14)*.2;robot.position.y+=(Math.abs(Math.sin(d*8))*.22);if(d>6.5){orderShirt.visible=false;orderCart.visible=false;robot.position.x=0;robot.rotation.y=0;setAction("idle");}}
-    }
     else if(action==="thanks"){rightArm.rotation.z=-1.15;head.rotation.x=-.2;if(d>2.5)setAction("idle");}
     else if(action==="thinking"){head.rotation.z=Math.sin(d*5)*.12;rightArm.rotation.z=-.7;if(d>2.2)setAction("idle");}
     else if(action==="idle"){rightArm.rotation.z=.12+Math.sin(t*1.7)*.05;prop.visible=false;}
