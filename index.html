@@ -4,57 +4,62 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101426">
-  <meta name="description" content="ANIMEDEROPA — demo de tienda con asistente virtual 3D animado.">
+  <meta name="description" content="ANIMEDEROPA — tienda de moda con asistente virtual 3D.">
   <title>ANIMEDEROPA | Asistente 3D</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/style.css">
-  <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
-  </script>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+  <style>
+    .language-switch{display:flex;gap:4px;margin-left:auto;margin-right:12px;padding:4px;border:1px solid var(--line);border-radius:24px;background:#ffffff08}
+    .language-switch button{border:0;border-radius:18px;padding:6px 10px;background:transparent;color:#c3c8d8;font-size:11px;font-weight:800;cursor:pointer}
+    .language-switch button.active{background:var(--pink);color:#17172b}
+    @media(max-width:480px){.topbar{gap:7px}.language-switch{margin-right:2px}.language-switch button{padding:6px 8px}.top-note{display:none}}
+  </style>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="ANIMEDEROPA inicio"><span class="brand-mark">A</span><span>ANIME<span class="brand-accent">DEROPA</span></span></a>
-    <div class="top-note"><span class="live-dot"></span> ASISTENTE VIRTUAL EN LÍNEA</div>
-    <button class="bag-button" id="bagButton" aria-label="Ver carrito">Bolsa <span id="bagCount">0</span></button>
+    <a class="brand" href="#" aria-label="ANIMEDEROPA home"><span class="brand-mark">A</span><span>ANIME<span class="brand-accent">DEROPA</span></span></a>
+    <div class="top-note"><span class="live-dot"></span><span data-i18n="online">ASISTENTE VIRTUAL EN LÍNEA</span></div>
+    <div class="language-switch" role="group" aria-label="Language"><button type="button" data-lang="es" class="active" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+    <button class="bag-button" id="bagButton" aria-label="Ver carrito"><span data-i18n="bag">Bolsa</span> <span id="bagCount">0</span></button>
   </header>
-
   <main class="page-shell">
     <section class="hero">
       <div class="hero-copy">
-        <span class="eyebrow">MODA PARA TODOS LOS DÍAS</span>
-        <h1>Tu estilo.<br><span>Tu momento.</span></h1>
-        <p>Explora prendas, encuentra tu talla y pregunta lo que quieras. Nuestro asistente está listo para ayudarte.</p>
-        <div class="hero-pills"><span>Envíos en Caracas</span><span>Desde $5</span><span>Tallas S–XL</span></div>
+        <span class="eyebrow" data-i18n="eyebrow">MODA PARA TODOS LOS DÍAS</span>
+        <h1><span data-i18n="heroLine1">Tu estilo.</span><br><span data-i18n="heroLine2">Tu momento.</span></h1>
+        <p data-i18n="heroText">Explora prendas, encuentra tu talla y pregunta lo que quieras. Nuestro asistente está listo para ayudarte.</p>
+        <div class="hero-pills"><span data-i18n="shippingCaracas">Envíos en Caracas</span><span data-i18n="from5">Desde $5</span><span data-i18n="sizesPill">Tallas S–XL</span></div>
       </div>
-      <div class="hero-art"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-glow"></div><div id="heroRobot" class="hero-robot"></div><div class="hero-tag">¡Hola! Soy Ani 👋</div></div>
+      <div class="hero-art"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-glow"></div><div id="heroRobot" class="hero-robot"></div><div class="hero-tag" data-i18n="heroTag">¡Hola! Soy Ani 👋</div></div>
     </section>
-
     <section class="catalog-section">
-      <div class="section-heading"><div><span class="eyebrow">DESCUBRE LA COLECCIÓN</span><h2>Un look para ti</h2></div><span class="muted">Precios de $5 a $20</span></div>
+      <div class="section-heading"><div><span class="eyebrow" data-i18n="collection">DESCUBRE LA COLECCIÓN</span><h2 data-i18n="lookForYou">Un look para ti</h2></div><span class="muted" data-i18n="priceRange">Precios de $5 a $20</span></div>
       <div class="product-grid" id="productGrid">
-        <article class="product-card"><div class="product-visual visual-shirt"><span>PRENDA</span><div class="shirt-shape"></div></div><div class="product-info"><div><h3>Franelas</h3><p>Suaves y cómodas · S, M, L, XL</p></div><strong>Desde $5</strong></div><button class="add-button" data-product="Franela básica" data-price="5">Agregar al carrito</button></article>
-        <article class="product-card"><div class="product-visual visual-shoes"><span>CALZADO</span><div class="shoe-shape">👟</div></div><div class="product-info"><div><h3>Zapatos</h3><p>Estilo para cada paso</p></div><strong>Desde $10</strong></div><button class="add-button" data-product="Zapatos" data-price="10">Agregar al carrito</button></article>
-        <article class="product-card"><div class="product-visual visual-dress"><span>VESTIDOS</span><div class="dress-shape"></div></div><div class="product-info"><div><h3>Vestidos</h3><p>Diseños para cualquier ocasión</p></div><strong>Desde $15</strong></div><button class="add-button" data-product="Vestido" data-price="15">Agregar al carrito</button></article>
-        <article class="product-card"><div class="product-visual visual-pants"><span>CASUAL</span><div class="pants-shape"></div></div><div class="product-info"><div><h3>Pantalones</h3><p>Comodidad para cada ocasión</p></div><strong>Desde $10</strong></div><button class="add-button" data-product="Pantalón" data-price="10">Agregar al carrito</button></article>
-        <article class="product-card"><div class="product-visual visual-shorts"><span>CASUAL</span><div class="shorts-shape"></div></div><div class="product-info"><div><h3>Shorts</h3><p>Frescura y comodidad</p></div><strong>Desde $5</strong></div><button class="add-button" data-product="Short" data-price="5">Agregar al carrito</button></article>
+        <article class="product-card"><div class="product-visual visual-shirt"><span data-i18n="garment">PRENDA</span><div class="shirt-shape"></div></div><div class="product-info"><div><h3 data-i18n="shirts">Franelas</h3><p data-i18n="shirtDesc">Suaves y cómodas · S, M, L, XL</p></div><strong data-i18n="from5">Desde $5</strong></div><button class="add-button" data-product-key="basicShirt" data-price="5" data-i18n="addToBag">Agregar al carrito</button></article>
+        <article class="product-card"><div class="product-visual visual-shoes"><span data-i18n="footwear">CALZADO</span><div class="shoe-shape">👟</div></div><div class="product-info"><div><h3 data-i18n="shoes">Zapatos</h3><p data-i18n="shoeDesc">Estilo para cada paso</p></div><strong data-i18n="from10">Desde $10</strong></div><button class="add-button" data-product-key="shoes" data-price="10" data-i18n="addToBag">Agregar al carrito</button></article>
+        <article class="product-card"><div class="product-visual visual-dress"><span data-i18n="dressesLabel">VESTIDOS</span><div class="dress-shape"></div></div><div class="product-info"><div><h3 data-i18n="dresses">Vestidos</h3><p data-i18n="dressDesc">Diseños para cualquier ocasión</p></div><strong data-i18n="from15">Desde $15</strong></div><button class="add-button" data-product-key="dress" data-price="15" data-i18n="addToBag">Agregar al carrito</button></article>
+        <article class="product-card"><div class="product-visual visual-pants"><span data-i18n="casual">CASUAL</span><div class="pants-shape"></div></div><div class="product-info"><div><h3 data-i18n="pants">Pantalones</h3><p data-i18n="pantsDesc">Comodidad para cada ocasión</p></div><strong data-i18n="from10">Desde $10</strong></div><button class="add-button" data-product-key="pants" data-price="10" data-i18n="addToBag">Agregar al carrito</button></article>
+        <article class="product-card"><div class="product-visual visual-shorts"><span data-i18n="casual">CASUAL</span><div class="shorts-shape"></div></div><div class="product-info"><div><h3 data-i18n="shorts">Shorts</h3><p data-i18n="shortsDesc">Frescura y comodidad</p></div><strong data-i18n="from5">Desde $5</strong></div><button class="add-button" data-product-key="shorts" data-price="5" data-i18n="addToBag">Agregar al carrito</button></article>
       </div>
     </section>
-
-    <section class="info-strip"><div><span class="info-icon">🚚</span><div><strong>Delivery en Caracas</strong><small>Tarifa fija de $5</small></div></div><div><span class="info-icon">💳</span><div><strong>Pagos flexibles</strong><small>PayPal · Binance · Pago Móvil · Efectivo · Transferencia</small></div></div><div><span class="info-icon">📏</span><div><strong>Encuentra tu talla</strong><small>S · M · L · XL</small></div></div></section>
+    <section class="info-strip">
+      <div><span class="info-icon">🚚</span><div><strong data-i18n="deliveryTitle">Delivery en Caracas</strong><small data-i18n="deliveryFee">Tarifa fija de $5</small></div></div>
+      <div><span class="info-icon">💳</span><div><strong data-i18n="flexiblePayments">Pagos flexibles</strong><small data-i18n="paymentMethods">PayPal · Binance · Pago Móvil · Efectivo · Transferencia</small></div></div>
+      <div><span class="info-icon">📏</span><div><strong data-i18n="findSize">Encuentra tu talla</strong><small data-i18n="allSizes">S · M · L · XL</small></div></div>
+    </section>
   </main>
-
-  <button class="chat-launcher" id="chatLauncher"><span class="launcher-pulse"></span><span class="launcher-robot">🤖</span><span>Habla con Ani</span></button>
-  <aside class="chat-panel" id="chatPanel" aria-label="Chat con Ani" aria-hidden="true">
-    <div class="chat-header"><div class="chat-avatar">A<span></span></div><div class="chat-title"><strong>Ani</strong><small><i></i> Asistente virtual</small></div><button id="closeChat" class="close-chat" aria-label="Cerrar chat">×</button></div>
+  <button class="chat-launcher" id="chatLauncher"><span class="launcher-pulse"></span><span class="launcher-robot">🤖</span><span data-i18n="talkToAni">Habla con Ani</span></button>
+  <aside class="chat-panel" id="chatPanel" aria-label="Chat with Ani" aria-hidden="true">
+    <div class="chat-header"><div class="chat-avatar">A<span></span></div><div class="chat-title"><strong>Ani</strong><small><i></i><span data-i18n="virtualAssistant">Asistente virtual</span></small></div><button id="closeChat" class="close-chat" aria-label="Cerrar chat">×</button></div>
     <div class="robot-stage" id="robotStage"><div class="stage-glow"></div><div id="robotCanvas" class="robot-canvas"></div><div class="robot-caption" id="robotCaption">¡Hola! Soy Ani 👋</div></div>
-    <div class="chat-messages" id="chatMessages"><div class="message bot-message">¡Hola! 👋 Bienvenido a ANIMEDEROPA. ¿En qué te podemos ayudar?</div></div>
-    <div class="quick-replies"><button data-message="¿Cuánto cuesta?">Precios</button><button data-message="¿Tienen delivery?">Delivery</button><button data-message="¿Qué tallas tienen?">Tallas</button><button data-message="Confirmo pedido">Confirmar pedido</button></div>
+    <div class="chat-messages" id="chatMessages"><div class="message bot-message" id="welcomeMessage">¡Hola! 👋 Bienvenido a ANIMEDEROPA. ¿En qué te podemos ayudar?</div></div>
+    <div class="quick-replies"><button data-intent="cost" data-i18n="prices">Precios</button><button data-intent="delivery" data-i18n="delivery">Delivery</button><button data-intent="sizes" data-i18n="sizes">Tallas</button><button data-intent="confirm" data-i18n="confirmOrder">Confirmar pedido</button></div>
     <form class="chat-form" id="chatForm"><input id="chatInput" type="text" placeholder="Escribe tu mensaje..." autocomplete="off" aria-label="Escribe tu mensaje"><button type="submit" aria-label="Enviar mensaje">➤</button></form>
-    <div class="chat-footnote">Ani puede ayudarte con productos, tallas, pagos y envíos.</div>
+    <div class="chat-footnote" data-i18n="footnote">Ani puede ayudarte con productos, tallas, pagos y envíos.</div>
   </aside>
   <div class="toast" id="toast" role="status"></div>
   <script type="module" src="./src/main.js"></script>
