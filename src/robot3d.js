@@ -3,7 +3,7 @@ import * as THREE from "three";
 export function createRobot(container, compact = false) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-  camera.position.set(0, 1.1, 7.8);
+  camera.position.set(0, -0.1, 7.8);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(container.clientWidth || 280, container.clientHeight || 200);
