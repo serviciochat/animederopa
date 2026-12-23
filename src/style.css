@@ -4,3 +4,14 @@
 
 /* Ajuste de encuadre del Ani principal: conserva intacto el modelo y sus animaciones. */
 .hero.robot-only #heroRobot canvas{transform:scale(.82);transform-origin:center center}
+
+
+/* Ani en primer plano: cuerpo completo y mayor aprovechamiento del espacio. */
+.hero.robot-only .hero-art{height:520px;width:min(100%,650px);margin:0 auto}
+.hero.robot-only .hero-robot{width:min(100%,460px);height:500px}
+.hero.robot-only #heroRobot canvas{transform:none!important;transform-origin:center center;width:100%;height:100%}
+@media(max-width:760px){
+  .hero.robot-only .hero-art{height:440px;width:100%;margin:0 auto}
+  .hero.robot-only .hero-robot{width:min(100%,390px);height:420px}
+  .hero.robot-only #heroRobot canvas{transform:none!important;width:100%;height:100%}
+}
